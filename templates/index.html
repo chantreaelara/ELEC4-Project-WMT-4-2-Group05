@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Student Records{% endblock %}
+
+{% block content %}
+
+<section class="panel">
+    <h2>Add a Student</h2>
+
+    <form method="POST" action="{{ url_for('add') }}" class="add-form">
+
+        <label>
+            Student Name
+            <input type="text" name="name"
+                   placeholder="Enter student name" required>
+        </label>
+
+        <label>
+            Assessment 1
+            <input type="number" name="score1"
+                   min="0" max="100" step="any"
+                   placeholder="0–100" required>
+        </label>
+
+        <label>
+            Assessment 2
+            <input type="number" name="score2"
+                   min="0" max="100" step="any"
+                   placeholder="0–100" required>
+        </label>
+
+        <label>
+            Assessment 3
+            <input type="number" name="score3"
+                   min="0" max="100" step="any"
+                   placeholder="0–100" required>
+        </label>
+
+        <button type="submit">Add Student</button>
+
+    </form>
+
+    <p class="note">
+        Average = Total Scores ÷ Number of Assessments.
+        Passing Grade: {{ threshold|round(0)|int }}
+    </p>
+</section>
+
+<section class="panel">
+    <h2>Student Records</h2>
+
+    {% if students %}
+
+    <div class="scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>Student Name</th>
+                    <th>Scores</th>
+                    <th>Average</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for s in students %}
+                <tr>
+                    <td>{{ s.name }}</td>
+
+                    <td>
+                        {% for score in s.scores %}
+                            {{ "%g"|format(score) }}
+                            {% if not loop.last %}, {% endif %}
+                        {% endfor %}
+                    </td>
+
+                    <td>{{ "%.2f"|format(s.calculate_average()) }}</td>
+
+                    <td>
+                        <span class="badge {{ s.get_status()|lower }}">
+                            {{ s.get_status() }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="actions">
+                            <form method="GET"
+                                  action="{{ url_for('edit', student_id=s.id) }}">
+                                <button type="submit" class="link">Edit</button>
+                            </form>
+
+                            <form method="POST"
+                                  action="{{ url_for('remove', student_id=s.id) }}">
+                                <button type="submit" class="link">Remove</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="summary">
+        <span>{{ students|length }} Students</span>
+        <span>Class Average: {{ "%.2f"|format(class_average) }}</span>
+        <span>{{ passed }} Passed</span>
+        <span>{{ students|length - passed }} Failed</span>
+
+        <form method="POST" action="{{ url_for('reset') }}">
+            <button type="submit" class="link">Clear All</button>
+        </form>
+    </div>
+
+    {% else %}
+
+    <p class="empty">
+        No student records yet. Add a student to get started!
+    </p>
+
+    {% endif %}
+</section>
+
+{% endblock %}

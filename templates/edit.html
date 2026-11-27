@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Student{% endblock %}
+
+{% block content %}
+
+<section class="panel">
+    <h2>Edit Student</h2>
+
+    {% set s = student.scores %}
+
+    <form method="POST" action="{{ url_for('edit', student_id=student.id) }}"
+          class="add-form">
+
+        <label>
+            Student Name
+            <input type="text" name="name" value="{{ student.name }}"
+                   placeholder="Enter student name" required>
+        </label>
+
+        <label>
+            Assessment 1
+            <input type="number" name="score1"
+                   min="0" max="100" step="any"
+                   value="{{ '%g'|format(s[0]) }}"
+                   placeholder="0–100" required>
+        </label>
+
+        <label>
+            Assessment 2
+            <input type="number" name="score2"
+                   min="0" max="100" step="any"
+                   value="{{ '%g'|format(s[1]) }}"
+                   placeholder="0–100" required>
+        </label>
+
+        <label>
+            Assessment 3
+            <input type="number" name="score3"
+                   min="0" max="100" step="any"
+                   value="{{ '%g'|format(s[2]) if s|length > 2 else '' }}"
+                   placeholder="0–100" required>
+        </label>
+
+        <button type="submit">Save Changes</button>
+        <a href="{{ url_for('index') }}">Cancel</a>
+
+    </form>
+</section>
+
+{% endblock %}
