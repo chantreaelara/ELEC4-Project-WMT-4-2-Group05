@@ -4,8 +4,82 @@
 
 {% block content %}
 
+{% set total = students|length %}
+{% set failed = total - passed %}
+{% set pass_pct = (passed / total * 100) if total else 0 %}
+{% set fail_pct = (failed / total * 100) if total else 0 %}
+{% set avg_pct = [class_average or 0, 100]|min %}
+
+{# Circular gauge: pct = 0-100, color = ring color, icon = sprite id shown in the middle #}
+{% macro ring(pct, color, icon) -%}
+<span class="ring">
+    <svg class="ring-svg" viewBox="0 0 44 44" aria-hidden="true">
+        <circle cx="22" cy="22" r="18" fill="none" stroke="#e2e8f0" stroke-width="5"/>
+        {% if pct > 0 -%}
+        <circle cx="22" cy="22" r="18" fill="none" stroke="{{ color }}" stroke-width="5"
+                stroke-linecap="round" pathLength="100" stroke-dasharray="{{ '%g'|format(pct) }} 100"/>
+        {%- endif %}
+    </svg>
+    <span class="ring-icon"><svg class="icon" width="24" height="24"><use href="{{ icon }}"/></svg></span>
+</span>
+{%- endmacro %}
+
+<section class="stats">
+
+    <div class="stat blue">
+        <div class="stat-body">
+            <small>Total Students</small>
+            <strong>{{ total }}</strong>
+            <span class="stat-chip">{{ passed }} passed · {{ failed }} failed</span>
+        </div>
+        <span class="ring">
+            <svg class="ring-svg" viewBox="0 0 44 44" aria-hidden="true">
+                <circle cx="22" cy="22" r="18" fill="none" stroke="#e2e8f0" stroke-width="5"/>
+                {% if passed > 0 %}<circle cx="22" cy="22" r="18" fill="none" stroke="#22c55e" stroke-width="5"
+                        pathLength="100" stroke-dasharray="{{ '%g'|format(pass_pct) }} 100"/>{% endif %}
+                {% if failed > 0 %}<circle cx="22" cy="22" r="18" fill="none" stroke="#ef4444" stroke-width="5"
+                        pathLength="100" stroke-dasharray="{{ '%g'|format(fail_pct) }} 100"
+                        stroke-dashoffset="-{{ '%g'|format(pass_pct) }}"/>{% endif %}
+            </svg>
+            <span class="ring-icon"><svg class="icon" width="24" height="24"><use href="#i-users"/></svg></span>
+        </span>
+    </div>
+
+    <div class="stat indigo">
+        <div class="stat-body">
+            <small>Class Average</small>
+            <strong>{{ "%.2f"|format(class_average) if class_average is not none else "—" }}</strong>
+            <span class="stat-chip">
+                {% if class_average is none %}No data yet
+                {% elif class_average >= threshold %}Above passing grade ({{ threshold|round(0)|int }})
+                {% else %}Below passing grade ({{ threshold|round(0)|int }}){% endif %}
+            </span>
+        </div>
+        {{ ring(avg_pct, '#6366f1', '#i-chart') }}
+    </div>
+
+    <div class="stat green">
+        <div class="stat-body">
+            <small>Passed</small>
+            <strong>{{ passed }}</strong>
+            <span class="stat-chip">{{ pass_pct|round|int }}% pass rate</span>
+        </div>
+        {{ ring(pass_pct, '#22c55e', '#i-check') }}
+    </div>
+
+    <div class="stat red">
+        <div class="stat-body">
+            <small>Failed</small>
+            <strong>{{ failed }}</strong>
+            <span class="stat-chip">{{ fail_pct|round|int }}% fail rate</span>
+        </div>
+        {{ ring(fail_pct, '#ef4444', '#i-x-circle') }}
+    </div>
+
+</section>
+
 <section class="panel">
-    <h2>Add a Student</h2>
+    <h2><svg class="icon" width="22" height="22"><use href="#i-user-plus"/></svg> Add a Student</h2>
 
     <form method="POST" action="{{ url_for('add') }}" class="add-form">
 
@@ -36,18 +110,21 @@
                    placeholder="0–100" required>
         </label>
 
-        <button type="submit">Add Student</button>
+        <button type="submit" class="btn btn-primary">
+            <svg class="icon" width="18" height="18"><use href="#i-user-plus"/></svg> Add Student
+        </button>
 
     </form>
 
     <p class="note">
+        <svg class="icon" width="16" height="16"><use href="#i-chart"/></svg>
         Average = Total Scores ÷ Number of Assessments.
         Passing Grade: {{ threshold|round(0)|int }}
     </p>
 </section>
 
 <section class="panel">
-    <h2>Student Records</h2>
+    <h2><svg class="icon" width="22" height="22"><use href="#i-users"/></svg> Student Records</h2>
 
     {% if students %}
 
@@ -59,40 +136,59 @@
                     <th>Scores</th>
                     <th>Average</th>
                     <th>Status</th>
-                    <th>Action</th>
+                    <th class="right">Action</th>
                 </tr>
             </thead>
 
             <tbody>
                 {% for s in students %}
+                {% set avg = s.calculate_average() %}
+                {% set status = s.get_status() %}
                 <tr>
-                    <td>{{ s.name }}</td>
-
                     <td>
-                        {% for score in s.scores %}
-                            {{ "%g"|format(score) }}
-                            {% if not loop.last %}, {% endif %}
-                        {% endfor %}
+                        <div class="person">
+                            <span class="avatar">{{ s.name[:1]|upper }}</span>
+                            <span class="person-name">{{ s.name }}</span>
+                        </div>
                     </td>
 
-                    <td>{{ "%.2f"|format(s.calculate_average()) }}</td>
+                    <td>
+                        {% for score in s.scores %}<span class="chip">{{ "%g"|format(score) }}</span>{% endfor %}
+                    </td>
 
                     <td>
-                        <span class="badge {{ s.get_status()|lower }}">
-                            {{ s.get_status() }}
+                        <div class="avg">
+                            <strong>{{ "%.2f"|format(avg) }}</strong>
+                            <div class="bar">
+                                <svg width="100%" height="6" style="display:block" aria-hidden="true">
+                                <rect width="{{ '%g'|format([avg, 100]|min) }}%" height="6" rx="3"
+                                fill="{{ '#22c55e' if status == 'Pass' else '#ef4444' }}"/> </svg>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td>
+                        <span class="badge {{ status|lower }}">
+                            <svg class="icon" width="14" height="14"><use href="{{ '#i-check' if status == 'Pass' else '#i-x-circle' }}"/></svg>
+                            {{ status }}
                         </span>
                     </td>
 
-                    <td>
+                    <td class="right">
                         <div class="actions">
                             <form method="GET"
                                   action="{{ url_for('edit', student_id=s.id) }}">
-                                <button type="submit" class="link">Edit</button>
+                                <button type="submit" class="btn btn-sm btn-edit">
+                                    <svg class="icon" width="15" height="15"><use href="#i-pencil"/></svg> Edit
+                                </button>
                             </form>
 
                             <form method="POST"
-                                  action="{{ url_for('remove', student_id=s.id) }}">
-                                <button type="submit" class="link">Remove</button>
+                                  action="{{ url_for('remove', student_id=s.id) }}"
+                                  data-confirm="Remove {{ s.name }} from the records? This cannot be undone.">
+                                <button type="submit" class="btn btn-sm btn-delete">
+                                    <svg class="icon" width="15" height="15"><use href="#i-trash"/></svg> Remove
+                                </button>
                             </form>
                         </div>
                     </td>
@@ -103,21 +199,26 @@
     </div>
 
     <div class="summary">
-        <span>{{ students|length }} Students</span>
-        <span>Class Average: {{ "%.2f"|format(class_average) }}</span>
-        <span>{{ passed }} Passed</span>
-        <span>{{ students|length - passed }} Failed</span>
+        <span><svg class="icon" width="16" height="16"><use href="#i-users"/></svg> {{ total }} Student{{ "" if total == 1 else "s" }}</span>
+        <span><svg class="icon" width="16" height="16"><use href="#i-chart"/></svg> Class Average: {{ "%.2f"|format(class_average) }}</span>
+        <span class="ok"><svg class="icon" width="16" height="16"><use href="#i-check"/></svg> {{ passed }} Passed</span>
+        <span class="bad"><svg class="icon" width="16" height="16"><use href="#i-x-circle"/></svg> {{ failed }} Failed</span>
 
-        <form method="POST" action="{{ url_for('reset') }}">
-            <button type="submit" class="link">Clear All</button>
+        <form method="POST" action="{{ url_for('reset') }}"
+              data-confirm="This will permanently delete ALL {{ total }} students. Are you sure?"
+              data-confirm-button="Yes, clear all">
+            <button type="submit" class="btn btn-sm btn-delete">
+                <svg class="icon" width="15" height="15"><use href="#i-trash"/></svg> Clear All
+            </button>
         </form>
     </div>
 
     {% else %}
 
-    <p class="empty">
-        No student records yet. Add a student to get started!
-    </p>
+    <div class="empty">
+        <svg class="icon" width="40" height="40"><use href="#i-inbox"/></svg>
+        <p>No student records yet. Add a student to get started!</p>
+    </div>
 
     {% endif %}
 </section>
