@@ -4,6 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Student Grade Management{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <style>
         /* makes the sprite icons (<svg><use href="#i-..."/></svg>) draw as outlines */
@@ -38,6 +41,9 @@
                 <h1>Student Grade Management System</h1>
                 <p>ELEC 4 | Python Programming</p>
             </div>
+            <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode">
+                <svg class="icon" width="20" height="20" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+            </button>
         </div>
     </header>
 
@@ -105,6 +111,53 @@
         });
         dialog.addEventListener('click', function (e) {   // click on dark backdrop
             if (e.target === dialog) { pending = null; dialog.close(); }
+        });
+            // Dark mode toggle (remembered across visits)
+        var root = document.documentElement;
+        try { var saved = localStorage.getItem('theme'); if (saved) root.dataset.theme = saved; } catch (e) {}
+        var toggle = document.getElementById('theme-toggle');
+        if (toggle) toggle.addEventListener('click', function () {
+            var dark = root.dataset.theme
+                ? root.dataset.theme === 'dark'
+                : matchMedia('(prefers-color-scheme: dark)').matches;
+            root.dataset.theme = dark ? 'light' : 'dark';
+            try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
+        });
+
+        // Count-up for the stat numbers
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.querySelectorAll('.stat strong').forEach(function (el) {
+                var txt = el.textContent.trim(), end = parseFloat(txt);
+                if (isNaN(end)) return;
+                var dec = (txt.split('.')[1] || '').length, t0 = performance.now();
+                (function tick(t) {
+                    var p = Math.min((t - t0) / 900, 1), e = 1 - Math.pow(1 - p, 3);
+                    el.textContent = (end * e).toFixed(dec);
+                    if (p < 1) requestAnimationFrame(tick);
+                })(t0);
+        });}
+
+    // Stat cards: tilt + glow that follow the cursor
+        document.querySelectorAll('.stat').forEach(function (card) {
+            card.addEventListener('pointermove', function (e) {
+                if (e.pointerType !== 'mouse') return;
+                var r  = card.getBoundingClientRect();
+                var px = ((e.clientX - r.left) / r.width)  * 2 - 1;   // -1 to 1
+                var py = ((e.clientY - r.top)  / r.height) * 2 - 1;
+                card.classList.add('is-hover');
+                card.style.setProperty('--px', px.toFixed(3));
+                card.style.setProperty('--py', py.toFixed(3));
+                card.style.setProperty('--ry', (px * 9).toFixed(2) + 'deg');
+                card.style.setProperty('--rx', (py * -9).toFixed(2) + 'deg');
+                card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+                card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+            });
+            card.addEventListener('pointerleave', function () {
+                card.classList.remove('is-hover');
+                ['--px', '--py', '--rx', '--ry'].forEach(function (p) { card.style.setProperty(p, '0'); });
+                card.style.setProperty('--rx', '0deg');
+                card.style.setProperty('--ry', '0deg');
+            });
         });
     })();
     </script>

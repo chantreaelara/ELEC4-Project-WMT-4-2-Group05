@@ -120,7 +120,15 @@
     mark.setAttribute('x1', pass + '%');
     mark.setAttribute('x2', pass + '%');
 
-    function update() {
+        function update() {
+        // color each assessment card by its own score
+        inputs.forEach(function (i) {
+            var card = i.closest('.score-card');
+            var v = parseFloat(i.value);
+            card.classList.toggle('pass', !isNaN(v) && v >= pass);
+            card.classList.toggle('fail', !isNaN(v) && v < pass);
+        });
+
         var vals = inputs.map(function (i) { return parseFloat(i.value); });
         if (vals.some(isNaN)) {
             avgEl.textContent = '—';
@@ -131,7 +139,7 @@
         var ok = avg >= pass;
         avgEl.textContent = avg.toFixed(2);
         bar.setAttribute('width', Math.max(0, Math.min(100, avg)) + '%');
-        bar.setAttribute('fill', ok ? '#22c55e' : '#ef4444');
+        bar.setAttribute('fill', ok ? '#12b886' : '#ff4d63');
         badge.className = 'badge ' + (ok ? 'pass' : 'fail');
         icon.setAttribute('href', ok ? '#i-check' : '#i-x-circle');
         text.textContent = ok ? 'Pass' : 'Fail';
