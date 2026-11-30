@@ -5,7 +5,10 @@ from flask import (
     Flask, render_template, request, redirect, url_for, flash, jsonify, abort,
 )
 
-from models import GradeBook, ValidationError, PASSING_AVERAGE, MAX_SCORE, MIN_SCORE
+from models import (
+    GradeBook, ValidationError, DuplicateNameError,
+    PASSING_AVERAGE, MAX_SCORE, MIN_SCORE,
+)
 
 app = Flask(__name__)
 app.secret_key = "dev-only-change-me"   # needed for flash(); not a real secret
@@ -45,7 +48,7 @@ def add():
     try:
         student = gradebook.add_student(request.form.get("name", ""), _form_scores())
         flash(f"Added {student.name}.", "ok")
-    except ValidationError as error:
+    except ValidationError as error:       # also catches DuplicateNameError
         flash(str(error), "error")
     return redirect(url_for("index"))      # POST/Redirect/GET
 
@@ -64,7 +67,7 @@ def edit(student_id):
             )
             flash(f"Updated {student.name}.", "ok")
             return redirect(url_for("index"))
-        except ValidationError as error:
+        except ValidationError as error:   # also catches DuplicateNameError
             flash(str(error), "error")
             return redirect(url_for("edit", student_id=student_id))
 
@@ -130,6 +133,8 @@ def api_create():
     try:
         name, raw_scores = _json_payload()
         student = gradebook.add_student(name, raw_scores)
+    except DuplicateNameError as error:
+        return jsonify(error=str(error)), 409
     except ValidationError as error:
         return jsonify(error=str(error)), 400
     response = jsonify(student.to_dict())
@@ -144,6 +149,8 @@ def api_update(student_id):
     try:
         name, raw_scores = _json_payload()
         student = gradebook.update_student(student_id, name, raw_scores)
+    except DuplicateNameError as error:
+        return jsonify(error=str(error)), 409
     except ValidationError as error:
         return jsonify(error=str(error)), 400
     return jsonify(student.to_dict())

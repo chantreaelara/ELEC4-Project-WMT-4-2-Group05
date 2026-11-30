@@ -18,6 +18,10 @@ class ValidationError(ValueError):
     """Raised with a readable message when user input is not acceptable."""
 
 
+class DuplicateNameError(ValidationError):
+    """Raised when another student already has this name."""
+
+
 class Student:
     """One student and their assessment scores."""
 
@@ -112,6 +116,23 @@ class GradeBook:
         return name
 
     @staticmethod
+    def _normalize_name(name):
+        """Lowercase and collapse spaces so 'Ana  Cruz' == 'ana cruz'."""
+        return " ".join(name.split()).casefold()
+
+    def _check_duplicate_name(self, name, ignore_id=None):
+        """Raise DuplicateNameError if another student already has this name.
+
+        ignore_id lets a student keep their own name when being edited.
+        """
+        target = self._normalize_name(name)
+        for s in self.students:
+            if s.id != ignore_id and self._normalize_name(s.name) == target:
+                raise DuplicateNameError(
+                    f'A student named "{s.name}" already exists.'
+                )
+
+    @staticmethod
     def _parse_score(raw, label):
         raw = (raw or "").strip()
         try:
@@ -126,7 +147,7 @@ class GradeBook:
             )
         return value
 
-    def _validate(self, name, raw_scores, required=MIN_ASSESSMENTS):
+    def _validate(self, name, raw_scores, required=MIN_ASSESSMENTS, ignore_id=None):
         """Return (clean_name, list_of_float_scores) or raise ValidationError.
 
         Shared by add and update so both enforce exactly the same rules.
@@ -134,6 +155,7 @@ class GradeBook:
         `required` are skipped (optional assessments).
         """
         name = self._clean_name(name)
+        self._check_duplicate_name(name, ignore_id)
         if required == MAX_ASSESSMENTS:
             if len(raw_scores) != required:
                 raise ValidationError(f"Exactly {required} scores are required.")
@@ -174,7 +196,7 @@ class GradeBook:
         student = self.get_student(student_id)
         if student is None:
             return None
-        name, scores = self._validate(name, raw_scores, required)
+        name, scores = self._validate(name, raw_scores, required, ignore_id=student_id)
         student.name = name
         student.scores = scores
         self._save()
