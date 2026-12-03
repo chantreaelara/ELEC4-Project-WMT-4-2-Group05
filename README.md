@@ -2,12 +2,12 @@
 
 ELEC4 Python Term Project, TITLE:
 
-- **Group Number:** _(fill in)_
-- **Section:** _(fill in)_
+- **Group Number:** _(05)_
+- **Section:** _(BSIT WMT 4-2)_
 - **Members and contributions:**
      
   - _(Rechell Ann N. Petras:  started the project, including the Flask routes in `app.py`, the `Student` and `GradeBook` classes with validation in `models.py`, the page templates and basic layout, the Edit feature, the JSON API under `/api`, and saving data to a JSON file.)_
-  - _(Member 2: what they built)_
+  - _(Rex R. Macaraeg: Incharge in documentation, cloned the project so that screesnshots will be included in the document needed.)_
   - _(Member 3: what they built)_
 
 ## Overview
