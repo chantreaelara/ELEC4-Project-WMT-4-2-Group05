@@ -8,6 +8,7 @@ ELEC4 Python Term Project, TITLE:
      
   - _(Rechell Ann N. Petras:  started the project, including the Flask routes in `app.py`, the `Student` and `GradeBook` classes with validation in `models.py`, the page templates and basic layout, the Edit feature, the JSON API under `/api`, and saving data to a JSON file.)_
   - _(Rex R. Macaraeg: Incharge in documentation, cloned the project so that screesnshots will be included in the document needed.)_
+  - _(Leslie D. Solomon: feat(ui): redesign interface with responsive layout, icons and safe delete. Added a responsive layout, SVG icons, delete confirmation dialogs, dashboard gauge tiles, an upgraded records table, a live-preview edit page, a Back button, and dismissible messages, modifying static/style.css, templates/base.html, templates/index.html, and templates/edit.html.)_
   - _(Member 3: what they built)_
 
 ## Overview
