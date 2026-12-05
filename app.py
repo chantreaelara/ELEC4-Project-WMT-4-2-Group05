@@ -11,9 +11,8 @@ from models import (
 )
 
 app = Flask(__name__)
-app.secret_key = "dev-only-change-me"   # needed for flash(); not a real secret
+app.secret_key = "dev-only-change-me"   
 
-# Students are saved to data/students.json and reloaded on every start.
 DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "students.json")
 gradebook = GradeBook(DATA_FILE)
 
@@ -26,10 +25,6 @@ def _form_scores():
         request.form.get("score3", ""),
     ]
 
-
-# =====================================================================
-# Web pages
-# =====================================================================
 @app.route("/")
 def index():
     return render_template(
@@ -48,9 +43,9 @@ def add():
     try:
         student = gradebook.add_student(request.form.get("name", ""), _form_scores())
         flash(f"Added {student.name}.", "ok")
-    except ValidationError as error:       # also catches DuplicateNameError
+    except ValidationError as error:     
         flash(str(error), "error")
-    return redirect(url_for("index"))      # POST/Redirect/GET
+    return redirect(url_for("index"))      
 
 
 @app.route("/edit/<int:student_id>", methods=["GET", "POST"])
@@ -67,7 +62,7 @@ def edit(student_id):
             )
             flash(f"Updated {student.name}.", "ok")
             return redirect(url_for("index"))
-        except ValidationError as error:   # also catches DuplicateNameError
+        except ValidationError as error:  
             flash(str(error), "error")
             return redirect(url_for("edit", student_id=student_id))
 
@@ -92,9 +87,6 @@ def reset():
     return redirect(url_for("index"))
 
 
-# =====================================================================
-# JSON API  (all under /api)
-# =====================================================================
 def _json_payload():
     """Return (name, raw_scores) from the JSON body, or raise ValidationError."""
     data = request.get_json(silent=True)
@@ -106,7 +98,6 @@ def _json_payload():
     name = data.get("name")
     if name is not None and not isinstance(name, str):
         raise ValidationError('"name" must be a string.')
-    # Let the model do the number checking; just turn each item into text.
     raw_scores = ["" if s is None else str(s) for s in scores]
     return name, raw_scores
 

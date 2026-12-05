@@ -9,7 +9,9 @@ ELEC4 Python Term Project, TITLE:
   - _(Rechell Ann N. Petras:  started the project, including the Flask routes in `app.py`, the `Student` and `GradeBook` classes with validation in `models.py`, the page templates and basic layout, the Edit feature, the JSON API under `/api`, and saving data to a JSON file.)_
   - _(Rex R. Macaraeg: Incharge in documentation, cloned the project so that screesnshots will be included in the document needed.)_
   - _(Leslie D. Solomon: feat(ui): redesign interface with responsive layout, icons and safe delete. Added a responsive layout, SVG icons, delete confirmation dialogs, dashboard gauge tiles, an upgraded records table, a live-preview edit page, a Back button, and dismissible messages, modifying static/style.css, templates/base.html, templates/index.html, and templates/edit.html.)_
+  - _(Jecelle R. Flores: made minimal UI revisions to the interface (static/style.css, templates/base.html, templates/index.html, and templates/edit.html), and presented the Jinja2 part of the demo, explaining how templates/index.html uses template inheritance (`{% extends %}`), the `for` loop for table rows, the `format` filter for 2-decimal averages, the `lower` filter for the Pass/Fail badge, and `if/else` for the student table or the empty-records message.)_
   - _(Novito G. Novida: handled the project documentation (title/members, problem & objectives, features, class/route overview, test summary, and limitations) and presented the Testing and Closing parts—running the live unittest demo for our 11 passing tests, explaining our limitations (JSON storage and no login), and wrapping up the presentation.)_
+
 
 ## Overview
 

@@ -9,7 +9,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <style>
-        /* makes the sprite icons (<svg><use href="#i-..."/></svg>) draw as outlines */
         .icon { fill: none; stroke: currentColor; stroke-width: 2;
                 stroke-linecap: round; stroke-linejoin: round; }
     </style>
@@ -81,12 +80,10 @@
 
     <script>
     (function () {
-        // Dismiss flash messages
         document.querySelectorAll('.msg-close').forEach(function (b) {
             b.addEventListener('click', function () { b.closest('.msg').remove(); });
         });
 
-        // Any <form data-confirm="..."> asks before it is submitted.
         var dialog  = document.getElementById('confirm-dialog');
         var message = document.getElementById('confirm-message');
         var label   = document.getElementById('confirm-ok-label');
@@ -104,15 +101,14 @@
 
         document.getElementById('confirm-ok').addEventListener('click', function () {
             dialog.close();
-            if (pending) pending.submit();   // submit() skips the submit event, so no loop
+            if (pending) pending.submit();  
         });
         document.getElementById('confirm-cancel').addEventListener('click', function () {
             pending = null; dialog.close();
         });
-        dialog.addEventListener('click', function (e) {   // click on dark backdrop
+        dialog.addEventListener('click', function (e) {  
             if (e.target === dialog) { pending = null; dialog.close(); }
         });
-            // Dark mode toggle (remembered across visits)
         var root = document.documentElement;
         try { var saved = localStorage.getItem('theme'); if (saved) root.dataset.theme = saved; } catch (e) {}
         var toggle = document.getElementById('theme-toggle');
@@ -124,7 +120,7 @@
             try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
         });
 
-        // Count-up for the stat numbers
+
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
             document.querySelectorAll('.stat strong').forEach(function (el) {
                 var txt = el.textContent.trim(), end = parseFloat(txt);
@@ -137,12 +133,11 @@
                 })(t0);
         });}
 
-    // Stat cards: tilt + glow that follow the cursor
         document.querySelectorAll('.stat').forEach(function (card) {
             card.addEventListener('pointermove', function (e) {
                 if (e.pointerType !== 'mouse') return;
                 var r  = card.getBoundingClientRect();
-                var px = ((e.clientX - r.left) / r.width)  * 2 - 1;   // -1 to 1
+                var px = ((e.clientX - r.left) / r.width)  * 2 - 1;  
                 var py = ((e.clientY - r.top)  / r.height) * 2 - 1;
                 card.classList.add('is-hover');
                 card.style.setProperty('--px', px.toFixed(3));

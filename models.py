@@ -7,11 +7,11 @@ import json
 import math
 import os
 
-PASSING_AVERAGE = 75.0   # documented passing threshold (average >= 75 passes)
+PASSING_AVERAGE = 75.0   
 MIN_SCORE = 0.0
 MAX_SCORE = 100.0
-MIN_ASSESSMENTS = 3      # required scores
-MAX_ASSESSMENTS = 3      # all three are required
+MIN_ASSESSMENTS = 3    
+MAX_ASSESSMENTS = 3      
 
 
 class ValidationError(ValueError):
@@ -28,7 +28,7 @@ class Student:
     def __init__(self, student_id, name, scores):
         self.id = student_id
         self.name = name
-        self.scores = scores          # list of floats
+        self.scores = scores         
 
     def calculate_average(self):
         """Final average = sum of scores / number of scores."""
@@ -68,7 +68,7 @@ class GradeBook:
         self._next_id = 1
         self._load()
 
-    # ---------- saving / loading ----------
+
     def _load(self):
         """Read students from the JSON file. Missing or broken file = start empty."""
         if not self.data_file or not os.path.exists(self.data_file):
@@ -105,9 +105,8 @@ class GradeBook:
         temp_path = self.data_file + ".tmp"
         with open(temp_path, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2)
-        os.replace(temp_path, self.data_file)   # safe replace, avoids half-written file
+        os.replace(temp_path, self.data_file)  
 
-    # ---------- validation helpers ----------
     @staticmethod
     def _clean_name(name):
         name = (name or "").strip()

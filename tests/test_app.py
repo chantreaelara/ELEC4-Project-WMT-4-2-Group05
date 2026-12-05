@@ -6,7 +6,6 @@ from models import GradeBook
 
 class TestRoutes(unittest.TestCase):
     def setUp(self):
-        # throwaway in-memory gradebook so the real data/students.json is never touched
         self._real_book = app_module.gradebook
         app_module.gradebook = GradeBook()
         self.client = app_module.app.test_client()
